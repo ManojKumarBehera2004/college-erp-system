@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Notice Board{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="border-bottom pb-2"><i class="bi bi-megaphone"></i> College Notice Board</h2>
+    </div>
+</div>
+<div class="row">
+    {% for notice in notices %}
+    <div class="col-md-12 mb-3">
+        <div class="card shadow-sm border-start border-primary border-4">
+            <div class="card-body">
+                <h5 class="card-title text-primary">{{ notice.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">Posted: {{ notice.date_posted|date:"F d, Y" }}</h6>
+                <p class="card-text">{{ notice.content|linebreaks }}</p>
+                {% if notice.file_attachment %}
+                    <a href="{{ notice.file_attachment.url }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                        <i class="bi bi-paperclip"></i> View Attachment
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">There are no new notices at this time.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Campus Life{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="border-bottom pb-2"><i class="bi bi-buildings"></i> Campus Life</h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Hostel Section -->
+    <div class="col-md-5 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-house-door"></i> Accommodation Status</h5>
+            </div>
+            <div class="card-body">
+                {% if allocation %}
+                    <div class="text-center mb-3">
+                        <i class="bi bi-key text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <strong>Status:</strong> <span class="badge bg-success">Hosteller</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <strong>Block:</strong> <span>{{ allocation.room.block }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <strong>Room Number:</strong> <span>{{ allocation.room.room_number }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <strong>Allocated On:</strong> <span>{{ allocation.allocation_date }}</span>
+                        </li>
+                    </ul>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-bus-front" style="font-size: 3rem;"></i><br><br>
+                        <h5>Day Scholar</h5>
+                        <p>You have not been allocated a hostel room.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Library Section -->
+    <div class="col-md-7 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-book"></i> Library Books</h5>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Book Title</th>
+                            <th>Issued On</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for book in active_books %}
+                        <tr>
+                            <td><strong>{{ book.book.title }}</strong></td>
+                            <td>{{ book.issue_date }}</td>
+                            <td>{{ book.due_date }}</td>
+                            <td><span class="badge bg-warning text-dark">Issued</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">You have no active library books.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

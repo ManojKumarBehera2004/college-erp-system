@@ -1,0 +1,12 @@
+# Python environment
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Local Database
+db.sqlite3
+
+# Static files folder created during deployment
+staticfiles/

@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}My Attendance History{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center border-bottom pb-2">
+        <h2>Complete Attendance History</h2>
+        <a href="{% url 'student_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- Attendance Summary Stats -->
+<div class="row mb-4">
+    <!-- Overall Total -->
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="card text-center shadow-sm border-0 bg-light h-100">
+            <div class="card-body py-3">
+                <h6 class="text-muted mb-1">Overall Total</h6>
+                <h3 class="mb-0 fw-bold text-primary">{{ total_percent }}%</h3>
+                <small class="text-muted">{{ total_present }} / {{ total_classes }} Classes</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Theory -->
+    <div class="col-md-4 mb-3 mb-md-0">
+        <div class="card text-center shadow-sm border-0 bg-light h-100">
+            <div class="card-body py-3">
+                <h6 class="text-muted mb-1">Theory Classes</h6>
+                <h3 class="mb-0 fw-bold text-success">{{ theory_percent }}%</h3>
+                <small class="text-muted">{{ theory_present }} / {{ theory_classes }} Classes</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Lab / Practical -->
+    <div class="col-md-4">
+        <div class="card text-center shadow-sm border-0 bg-light h-100">
+            <div class="card-body py-3">
+                <h6 class="text-muted mb-1">Practical / Lab</h6>
+                <h3 class="mb-0 fw-bold text-info">{{ lab_percent }}%</h3>
+                <small class="text-muted">{{ lab_present }} / {{ lab_classes }} Classes</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Table Controls -->
+<div class="d-flex mb-2">
+    <button onclick="exportToExcel()" class="btn btn-light btn-sm border shadow-sm me-2 rounded-0 px-3">Excel</button>
+    <button onclick="window.print()" class="btn btn-light btn-sm border shadow-sm rounded-0 px-3">Print</button>
+</div>
+
+<!-- Matrix Table -->
+<div class="card shadow-sm border-0 mb-5">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm mb-0" id="attendanceMatrix">
+                <thead style="background-color: #f8f9fa;">
+                    <tr>
+                        <th class="text-nowrap px-3 py-2 text-dark">AttendanceDate</th>
+                        {% for subject in subjects %}
+                            <th class="text-nowrap px-3 py-2 text-dark">{{ subject }}</th>
+                        {% endfor %}
+                        <th class="text-nowrap px-3 py-2 text-dark">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in pivot_table %}
+                    <tr>
+                        <td class="text-nowrap px-3 py-2 text-dark">{{ row.date|date:"d-M-Y" }}</td>
+                        
+                        {% for cell in row.cells %}
+                            <td class="text-nowrap px-3 py-2 text-dark" style="background-color: {{ cell.bg_color }};">
+                                {{ cell.text }}
+                            </td>
+                        {% endfor %}
+                        
+                        <td class="text-nowrap px-3 py-2 text-dark fw-bold" style="background-color: {{ row.day_bg }};">
+                            {{ row.day_text }}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="100%" class="text-center py-5 text-muted">
+                            No attendance records found yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts for Excel Export -->
+<script>
+function exportToExcel() {
+    let table = document.getElementById("attendanceMatrix");
+    let rows = table.querySelectorAll("tr");
+    let csv = [];
+    
+    for (let i = 0; i < rows.length; i++) {
+        let row = [], cols = rows[i].querySelectorAll("td, th");
+        for (let j = 0; j < cols.length; j++) {
+            // Clean up text and escape commas for CSV
+            let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, "").trim();
+            row.push('"' + data + '"');
+        }
+        csv.push(row.join(","));
+    }
+    
+    // Download the CSV file
+    let csvString = csv.join("\n");
+    let a = document.createElement("a");
+    a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csvString);
+    a.setAttribute("download", "Attendance_Report.csv");
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+}
+</script>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col" class="ps-4">Date</th>
+                        <th scope="col">Time Slot</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td class="ps-4 fw-medium">{{ record.session.date|date:"M d, Y" }}</td>
+                        <td><i class="bi bi-clock text-muted"></i> {{ record.session.time_slot }}</td>
+                        <td>{{ record.session.subject.name }}</td>
+                        <td>
+                            {% if record.status|lower == 'present' %}
+                                <span class="badge bg-success px-3 py-2 rounded-pill">Present</span>
+                            {% elif record.status|lower == 'absent' %}
+                                <span class="badge bg-danger px-3 py-2 rounded-pill">Absent</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">{{ record.status|title }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            No attendance records found yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

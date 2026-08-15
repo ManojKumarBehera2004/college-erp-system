@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Select Exam - Marks Entry{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="border-bottom pb-2">Enter Student Marks</h2>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form id="marksSelectForm">
+                    <div class="mb-3">
+                        <label class="form-label">Select Exam</label>
+                        <select id="exam" class="form-select" required>
+                            <option value="">-- Choose Exam --</option>
+                            {% for exam in exams %}
+                                <option value="{{ exam.id }}">{{ exam.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Subject</label>
+                        <select id="subject" class="form-select" required>
+                            <option value="">-- Choose Subject --</option>
+                            {% for sub in subjects %}
+                                <option value="{{ sub.id }}">{{ sub.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Section</label>
+                        <select id="section" class="form-select" required>
+                            <option value="">-- Choose Section --</option>
+                            {% for sec in sections %}
+                                <option value="{{ sec.id }}">{{ sec.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="button" onclick="goToMarksEntry()" class="btn btn-primary">Proceed to Marks Entry</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function goToMarksEntry() {
+        const examId = document.getElementById('exam').value;
+        const subjectId = document.getElementById('subject').value;
+        const sectionId = document.getElementById('section').value;
+        if (examId && subjectId && sectionId) {
+            window.location.href = `/exams/enter/${examId}/${subjectId}/${sectionId}/`;
+        } else {
+            alert("Please select Exam, Subject, and Section.");
+        }
+    }
+</script>
+{% endblock %}

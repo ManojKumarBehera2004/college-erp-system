@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Select Class - Attendance{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="border-bottom pb-2">Take Attendance</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form id="classSelectForm">
+                    <div class="mb-3">
+                        <label class="form-label">Select Subject</label>
+                        <select id="subject" class="form-select" required>
+                            <option value="">-- Choose Subject --</option>
+                            {% for subject in subjects %}
+                                <option value="{{ subject.id }}">{{ subject.name }} ({{ subject.code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Select Section</label>
+                        <select id="section" class="form-select" required>
+                            <option value="">-- Choose Section --</option>
+                            {% for section in sections %}
+                                <option value="{{ section.id }}">{{ section.name }} - Sem {{ section.semester.number }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <!-- NEW TIME SLOT DROPDOWN -->
+                    <div class="mb-4">
+                        <label class="form-label">Select Time Slot</label>
+                        <select id="time_slot" class="form-select" required>
+                            <option value="">-- Choose Time --</option>
+                            {% for value, label in time_slots %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Note: 1:00 PM - 2:00 PM is reserved for Lunch Break.</small>
+                    </div>
+                    <button type="button" onclick="goToAttendance()" class="btn btn-primary">Continue to Mark Attendance</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function goToAttendance() {
+        const subjectId = document.getElementById('subject').value;
+        const sectionId = document.getElementById('section').value;
+        const timeSlot = document.getElementById('time_slot').value; // Get the new time slot
+        
+        if (subjectId && sectionId && timeSlot) {
+            // Append timeSlot to the URL
+            window.location.href = `/attendance/mark/${subjectId}/${sectionId}/${timeSlot}/`;
+        } else {
+            alert("Please select Subject, Section, and Time Slot.");
+        }
+    }
+</script>
+{% endblock %}

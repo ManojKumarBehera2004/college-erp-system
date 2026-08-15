@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard - College ERP{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="border-bottom pb-2">Admin Dashboard</h2>
+        <p class="text-muted">Welcome back, {{ user.first_name|default:user.username }}. You have Admin access.</p>
+    </div>
+</div>
+
+<!-- Admin Quick Access Cards -->
+<div class="row">
+
+    <!-- Reporting Center -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-secondary text-white h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-file-earmark-data"></i> Reports</h5>
+                <p class="card-text">Export student data, attendance records, and financial reports.</p>
+                <a href="{% url 'reports_dashboard' %}" class="btn btn-light btn-sm mt-2">Open Reports</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finance Module -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-dark text-white h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-bank"></i> Finance</h5>
+                <p class="card-text">Manage student invoices, track payments, and view dues.</p>
+                <a href="/admin/finance/" class="btn btn-light btn-sm mt-2">Manage Finances</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accounts / Users -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-primary text-white h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people"></i> Manage Users</h5>
+                <p class="card-text">Add, edit, or remove students, teachers, and admins.</p>
+                <a href="/admin/accounts/" class="btn btn-light btn-sm mt-2">Manage Accounts</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core / Academic Structure -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-success text-white h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-building"></i> College Structure</h5>
+                <p class="card-text">Manage departments, courses, batches, sections, and subjects.</p>
+                <a href="/admin/core/" class="btn btn-light btn-sm mt-2">Manage Structure</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-info text-white h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-calendar-check"></i> Attendance</h5>
+                <p class="card-text">View and manage daily attendance sessions and records.</p>
+                <a href="/admin/attendance/" class="btn btn-light btn-sm mt-2">View Attendance</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Examinations -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-warning text-dark h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-journal-text"></i> Examinations</h5>
+                <p class="card-text">Create exams, manage student marks, and publish results.</p>
+                <a href="/admin/examinations/" class="btn btn-light btn-sm mt-2">Manage Exams</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Communications -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-danger text-white h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-megaphone"></i> Communications</h5>
+                <p class="card-text">Publish global notices and oversee assignments.</p>
+                <a href="/admin/communications/" class="btn btn-light btn-sm mt-2">Manage Communications</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Django Admin Fallback -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-secondary text-white h-100 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-gear"></i> Advanced Settings</h5>
+                <p class="card-text">Access the full backend database and security groups.</p>
+                <a href="/admin/" class="btn btn-light btn-sm mt-2">Full Database Admin</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

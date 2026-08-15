@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Manage Assignments{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12 d-flex justify-content-between align-items-center border-bottom pb-2">
+        <h2><i class="bi bi-journal-code"></i> Manage Assignments</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAssignmentModal">
+            <i class="bi bi-plus-lg"></i> New Assignment
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    {% for assignment in assignments %}
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <strong>{{ assignment.title }}</strong>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Subject:</strong> {{ assignment.subject.name }} | <strong>Section:</strong> {{ assignment.section.name }}</p>
+                <p class="mb-2"><strong>Due:</strong> <span class="text-danger">{{ assignment.due_date }}</span></p>
+                <p class="text-muted small">{{ assignment.description }}</p>
+                {% if assignment.assignment_file %}
+                    <a href="{{ assignment.assignment_file.url }}" target="_blank" class="btn btn-sm btn-outline-secondary">View File</a>
+                {% endif %}
+                <a href="{% url 'view_submissions' assignment.id %}" class="btn btn-sm btn-success float-end">
+    View {{ assignment.submissions.count }} Submissions <i class="bi bi-arrow-right"></i>
+</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">You haven't created any assignments yet.</div>
+    {% endfor %}
+</div>
+
+<!-- Modal for creating new assignment -->
+<div class="modal fade" id="addAssignmentModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title">Create Assignment</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+                <label>Title</label>
+                <input type="text" name="title" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label>Subject</label>
+                <select name="subject_id" class="form-select" required>
+                    {% for sub in subjects %}<option value="{{ sub.id }}">{{ sub.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Section</label>
+                <select name="section_id" class="form-select" required>
+                    {% for sec in sections %}<option value="{{ sec.id }}">{{ sec.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label>Due Date & Time</label>
+                <input type="datetime-local" name="due_date" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="mb-3">
+                <label>Attachment File (Optional)</label>
+                <input type="file" name="assignment_file" class="form-control">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-success">Publish Assignment</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

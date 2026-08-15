@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}My Assignments{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="border-bottom pb-2"><i class="bi bi-journal-code"></i> My Assignments</h2>
+    </div>
+</div>
+
+<div class="row">
+    {% for assignment in assignments %}
+    <div class="col-md-6 mb-3">
+        <div class="card shadow-sm {% if assignment.id in submitted_ids %}border-success{% endif %}">
+            <div class="card-body">
+                <h5 class="card-title">{{ assignment.title }}</h5>
+                <h6 class="card-subtitle mb-2 text-muted">{{ assignment.subject.name }} (Prof. {{ assignment.teacher.user.last_name }})</h6>
+                <p class="card-text small">{{ assignment.description }}</p>
+                <p><strong>Due:</strong> <span class="text-danger">{{ assignment.due_date }}</span></p>
+                
+                {% if assignment.assignment_file %}
+                    <a href="{{ assignment.assignment_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary mb-3">Download Question File</a><br>
+                {% endif %}
+
+                {% if assignment.id in submitted_ids %}
+                    <div class="alert alert-success py-2 mb-0"><i class="bi bi-check-circle"></i> Submitted successfully</div>
+                {% else %}
+                    <form method="post" enctype="multipart/form-data" class="border-top pt-3">
+                        {% csrf_token %}
+                        <input type="hidden" name="assignment_id" value="{{ assignment.id }}">
+                        <div class="input-group">
+                            <input type="file" name="submission_file" class="form-control form-control-sm" required>
+                            <button class="btn btn-success btn-sm" type="submit">Submit</button>
+                        </div>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info">You have no pending assignments!</div>
+    {% endfor %}
+</div>
+{% endblock %}
